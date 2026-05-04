@@ -8,9 +8,9 @@
 
 That's it. Mockmaster reads `UserProfile` from your codebase, asks Claude for 20 realistic records, and spins up `http://localhost:3001/user-profiles` with full CRUD. Now your frontend has a backend. You're welcome.
 
-[![npm](https://img.shields.io/npm/v/mockmaster.svg)](https://www.npmjs.com/package/mockmaster)
-[![license](https://img.shields.io/npm/l/mockmaster.svg)](LICENSE)
-[![node](https://img.shields.io/node/v/mockmaster.svg)](package.json)
+[![npm](https://img.shields.io/npm/v/@shaurayam/mockmaster.svg)](https://www.npmjs.com/package/@shaurayam/mockmaster)
+[![license](https://img.shields.io/npm/l/@shaurayam/mockmaster.svg)](LICENSE)
+[![node](https://img.shields.io/node/v/@shaurayam/mockmaster.svg)](package.json)
 
 ---
 
@@ -64,10 +64,10 @@ GET, POST, PUT, DELETE all work. State sticks for the session. Refresh your dash
 ## Install
 
 ```bash
-npm install -g mockmaster
+npm install -g @shaurayam/mockmaster
 ```
 
-That's the whole install section. Onwards.
+The binary is `mockmaster` — that's what you type to run it. The scoped name is just how npm knows where to fetch it.
 
 ## Wire it into your AI tool
 
@@ -114,6 +114,8 @@ If you want `/mock UserProfile 20` to work as a slash command:
 mkdir -p .claude/commands
 curl -o .claude/commands/mock.md https://raw.githubusercontent.com/shauraya-mohan/mockmaster/main/slash-command/mock.md
 ```
+
+(That's the GitHub repo, which is just `mockmaster` — no scope on GitHub.)
 
 ## Cookbook
 

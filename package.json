@@ -1,5 +1,5 @@
 {
-  "name": "mockmaster",
+  "name": "@shaurayam/mockmaster",
   "version": "1.2.0",
   "description": "Turn a TypeScript interface into a running local mock API in one command. Schema-aware, Claude-powered, zero-config.",
   "main": "dist/index.js",

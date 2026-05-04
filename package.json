@@ -1,0 +1,74 @@
+{
+  "name": "mockmaster",
+  "version": "1.2.0",
+  "description": "Turn a TypeScript interface into a running local mock API in one command. Schema-aware, Claude-powered, zero-config.",
+  "main": "dist/index.js",
+  "bin": {
+    "mockmaster": "dist/index.js"
+  },
+  "files": [
+    "dist/",
+    "slash-command/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "test:parser": "tsc && node dist/parser.test.js",
+    "test:server": "tsc && node dist/server.test.js",
+    "test:generator": "tsc && node dist/generator.test.js",
+    "test:mcp": "tsc && node dist/mcp.test.js",
+    "test": "tsc && node dist/parser.test.js && node dist/server.test.js && node dist/mcp.test.js",
+    "prepublishOnly": "npm run build && npm test",
+    "prepack": "rm -f dist/*.test.js dist/*.test.js.map dist/*.test.d.ts dist/*.test.d.ts.map"
+  },
+  "keywords": [
+    "mock",
+    "mock-api",
+    "mock-server",
+    "api",
+    "typescript",
+    "ts-morph",
+    "mcp",
+    "model-context-protocol",
+    "claude",
+    "anthropic",
+    "rest",
+    "express",
+    "frontend",
+    "fixtures",
+    "seed-data",
+    "json-server"
+  ],
+  "author": "Shauraya Mohan <shauraya-mohan@users.noreply.github.com>",
+  "license": "MIT",
+  "type": "commonjs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shauraya-mohan/mockmaster.git"
+  },
+  "homepage": "https://github.com/shauraya-mohan/mockmaster#readme",
+  "bugs": {
+    "url": "https://github.com/shauraya-mohan/mockmaster/issues"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.78.0",
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "lowdb": "^1.0.0",
+    "ts-morph": "^27.0.2",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^25.3.5",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mock-Master Test UI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #0a0a0a;
+      color: #e0e0e0;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      color: #fff;
+    }
+    .subtitle {
+      color: #888;
+      font-size: 0.875rem;
+      margin-bottom: 2rem;
+    }
+    .config {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    input, select {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      color: #e0e0e0;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus { border-color: #666; }
+    input.url { flex: 1; max-width: 400px; font-family: monospace; }
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    button {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      color: #e0e0e0;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    button:hover { background: #252525; border-color: #555; }
+    button.get { border-color: #2a6; color: #4d8; }
+    button.post { border-color: #28a; color: #4ad; }
+    button.put { border-color: #a82; color: #da4; }
+    button.delete { border-color: #a33; color: #d66; }
+    .panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .panel-section {
+      background: #111;
+      border: 1px solid #222;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 0.5rem 0.75rem;
+      background: #1a1a1a;
+      border-bottom: 1px solid #222;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #888;
+      display: flex;
+      justify-content: space-between;
+    }
+    .status-badge {
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 0.7rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 3px;
+    }
+    .status-2xx { background: #143; color: #4d8; }
+    .status-4xx { background: #311; color: #d66; }
+    .status-err { background: #311; color: #d66; }
+    pre {
+      padding: 0.75rem;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      overflow: auto;
+      max-height: 500px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      background: #111;
+      border: 1px solid #222;
+      color: #e0e0e0;
+      padding: 0.75rem;
+      border-radius: 8px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      resize: vertical;
+      margin-bottom: 1rem;
+      outline: none;
+    }
+    textarea:focus { border-color: #444; }
+    .id-input { width: 60px; text-align: center; }
+    label { font-size: 0.8rem; color: #888; }
+    @media (max-width: 768px) { .panel { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>Mock-Master Test UI</h1>
+  <p class="subtitle">Hit your mock API endpoints and inspect responses</p>
+
+  <div class="config">
+    <label>Base URL</label>
+    <input class="url" id="baseUrl" value="http://localhost:3001" placeholder="http://localhost:3001">
+    <label>Route</label>
+    <input id="route" value="/user-profiles" placeholder="/user-profiles" style="width:160px; font-family:monospace;">
+    <label>ID</label>
+    <input class="id-input" id="recordId" value="1" placeholder="1">
+  </div>
+
+  <div class="actions">
+    <button class="get" onclick="doFetch('GET_ALL')">GET All</button>
+    <button class="get" onclick="doFetch('GET_ONE')">GET :id</button>
+    <button class="post" onclick="doFetch('POST')">POST</button>
+    <button class="put" onclick="doFetch('PUT')">PUT :id</button>
+    <button class="delete" onclick="doFetch('DELETE')">DELETE :id</button>
+    <button onclick="doFetch('INFO')">GET /</button>
+  </div>
+
+  <textarea id="bodyInput" placeholder='{"firstName": "Test", "lastName": "User", "email": "test@dev.com", "age": 25}'></textarea>
+
+  <div class="panel">
+    <div class="panel-section">
+      <div class="panel-header">
+        <span>Request</span>
+      </div>
+      <pre id="requestDisplay">Click a button above to make a request.</pre>
+    </div>
+    <div class="panel-section">
+      <div class="panel-header">
+        <span>Response</span>
+        <span id="statusBadge"></span>
+      </div>
+      <pre id="responseDisplay">Waiting...</pre>
+    </div>
+  </div>
+
+  <script>
+    function getUrl() { return document.getElementById('baseUrl').value.replace(/\/$/, ''); }
+    function getRoute() { return document.getElementById('route').value; }
+    function getId() { return document.getElementById('recordId').value; }
+
+    async function doFetch(action) {
+      const base = getUrl();
+      const route = getRoute();
+      const id = getId();
+      let url, method, body;
+
+      switch (action) {
+        case 'INFO':     url = base + '/'; method = 'GET'; break;
+        case 'GET_ALL':  url = base + route; method = 'GET'; break;
+        case 'GET_ONE':  url = base + route + '/' + id; method = 'GET'; break;
+        case 'POST':     url = base + route; method = 'POST'; body = document.getElementById('bodyInput').value; break;
+        case 'PUT':      url = base + route + '/' + id; method = 'PUT'; body = document.getElementById('bodyInput').value; break;
+        case 'DELETE':   url = base + route + '/' + id; method = 'DELETE'; break;
+      }
+
+      document.getElementById('requestDisplay').textContent = method + ' ' + url + (body ? '\n\n' + body : '');
+
+      try {
+        const opts = { method, headers: { 'Content-Type': 'application/json' } };
+        if (body) opts.body = body;
+        const res = await fetch(url, opts);
+        const data = await res.json();
+
+        const badge = document.getElementById('statusBadge');
+        badge.textContent = res.status;
+        badge.className = 'status-badge ' + (res.status < 400 ? 'status-2xx' : 'status-4xx');
+
+        document.getElementById('responseDisplay').textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        const badge = document.getElementById('statusBadge');
+        badge.textContent = 'ERR';
+        badge.className = 'status-badge status-err';
+        document.getElementById('responseDisplay').textContent = 'Error: ' + err.message + '\n\nIs the mock server running?';
+      }
+    }
+  </script>
+</body>
+</html>

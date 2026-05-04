@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.js.map
+.env
+
+# Internal notes / test reports — not for the public repo
+report.md
+*.tgz
+.DS_Store
+.cursor/
+
+# Editor
+.vscode/
+.idea/
+*.swp
